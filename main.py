@@ -1,58 +1,55 @@
-# Simple Command-Line To-Do List App
+import tkinter as tk
+from math import sqrt, sin, cos, tan, log, exp, pi, e
 
-tasks = []
-
-def add_task(task):
-    tasks.append({"task": task, "done": False})
-    print(f"Added: {task}")
-
-def view_tasks():
-    if not tasks:
-        print("No tasks yet!")
+def click(event):
+    text = event.widget.cget("text")
+    if text == "=":
+        try:
+            result = eval(entry.get())
+            entry.delete(0, tk.END)
+            entry.insert(tk.END, result)
+        except Exception:
+            entry.delete(0, tk.END)
+            entry.insert(tk.END, "Error")
+    elif text == "C":
+        entry.delete(0, tk.END)
     else:
-        for i, t in enumerate(tasks):
-            status = "Done" if t["done"] else "Not Done"
-            print(f"{i+1}. {t['task']} [{status}]")
+        entry.insert(tk.END, text)
 
-def mark_done(index):
-    if 0 <= index < len(tasks):
-        tasks[index]["done"] = True
-        print("Marked as done!")
-    else:
-        print("Invalid task number.")
+root = tk.Tk()
+root.title("GUI Calculator")
+root.geometry("400x500")
+root.configure(bg="#f0f0f0")
 
-def delete_task(index):
-    if 0 <= index < len(tasks):
-        removed = tasks.pop(index)
-        print(f"Deleted: {removed['task']}")
-    else:
-        print("Invalid task number.")
+entry = tk.Entry(root, font=("Arial", 24), bd=10, insertwidth=4, width=14, borderwidth=4, relief="ridge", justify="right")
+entry.pack(fill=tk.X, padx=10, pady=20)
 
-while True:
-    print("\n--- To-Do List ---")
-    print("1. Add task")
-    print("2. View tasks")
-    print("3. Mark done")
-    print("4. Delete task")
-    print("5. Exit")
-    
-    choice = input("Choose an option: ")
-    
-    if choice == "1":
-        task = input("Enter task: ")
-        add_task(task)
-    elif choice == "2":
-        view_tasks()
-    elif choice == "3":
-        view_tasks()
-        index = int(input("Task number to mark done: ")) - 1
-        mark_done(index)
-    elif choice == "4":
-        view_tasks()
-        index = int(input("Task number to delete: ")) - 1
-        delete_task(index)
-    elif choice == "5":
-        print("Goodbye!")
-        break
-    else:
-        print("Invalid choice!")
+buttons = [
+    ('C', '#ff9999'), ('√', '#ffff99'), ('π', '#ffff99'), ('/', '#ffcc99'),
+    ('7', '#dddddd'), ('8', '#dddddd'), ('9', '#dddddd'), ('*', '#ffcc99'),
+    ('4', '#dddddd'), ('5', '#dddddd'), ('6', '#dddddd'), ('-', '#ffcc99'),
+    ('1', '#dddddd'), ('2', '#dddddd'), ('3', '#dddddd'), ('+', '#ffcc99'),
+    ('0', '#dddddd'), ('.', '#dddddd'), ('=', '#99ff99'), ('log', '#ffff99')
+]
+
+frame = tk.Frame(root)
+frame.pack()
+
+row = 0
+col = 0
+for (text, color) in buttons:
+    btn = tk.Button(frame, text=text, font=("Arial", 18), padx=20, pady=20, bg=color)
+    btn.grid(row=row, column=col, padx=5, pady=5, sticky="nsew")
+    btn.bind("<Button-1>", click)
+    col += 1
+    if col > 3:
+        col = 0
+        row += 1
+
+# Make grid expandable
+for i in range(4):
+    frame.columnconfigure(i, weight=1)
+for i in range(row+1):
+    frame.rowconfigure(i, weight=1)
+
+root.mainloop()
